@@ -87,28 +87,41 @@ async function compartilhar(nome, texto) {
     navigator.clipboard?.writeText(texto).catch(() => {});
     try { await navigator.share({ files: [arq], text: texto }); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
-  window.open('https://wa.me/?text=' + encodeURIComponent(texto + '\n' + new URL(nome + '.jpg', location.href).href), '_blank');
-}
-function convidar(id) {
-  const f = F.find(x => x.id === id), varios = f.pessoas.length > 1;
-  compartilhar(imagemDe(f), `Oi, ${juntar(f.pessoas.map(p => p.nome))}! 💙\n${varios ? 'Venham' : 'Venha'} comemorar com a gente o Chá de Fraldas do Rafael, no dia 13/02/2027, às 15h, no Ares Atlântico.\n` +
-    (f.tamanho ? `🎁 Sugestão de presente: Fralda tamanho ${f.tamanho} + mimo.\n` : '') +
-    `${varios ? 'Confirmem' : 'Confirme'} a presença até o dia 13/01/2027 por aqui:\n${linkDe(f)}`);
-}
-async function enviar(id) {
-  const f = F.find(x => x.id === id);
-  const vem = f.pessoas.filter(p => p.vai).map(p => p.nome), varios = vem.length > 1;
-  const texto = `Oi, ${juntar(vem)}! 💙\nAgradecemos a confirmação! ✅\nObrigado por fazer parte desse momento tão especial na vida do Rafael!\n` +
-    `Estamos esperando ${varios ? 'vocês' : 'você'} com muito carinho!\n` + '13/02/2027, às 15h, no Ares Atlântico.\nPara alterar a resposta: ' + linkDe(f);
-  compartilhar('agradecimento', texto);
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto + '\n\n🖼️ Ver imagem:\n' + new URL(nome + '.jpg', location.href).href), '_blank');
 }
 const linkDe = f => new URL('./?c=' + f.codigo, location.href).href;
 const juntar = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0];
+// Mensagens do WhatsApp: *negrito* e _itálico_; cada bloco fica separado por uma linha em branco
+const TITULO = '💙 *CHÁ DE FRALDAS DO RAFAEL* 💙';
+const EVENTO = '📅 *Sábado, 13/02/2027*\n🕒 *15h*\n📍 *Ares Atlântico*\nAv. Almirante Alexandrino de Alencar, 517';
+const montar = (...blocos) => blocos.filter(Boolean).join('\n\n');
+function convidar(id) {
+  const f = F.find(x => x.id === id), v = f.pessoas.length > 1;
+  compartilhar(imagemDe(f), montar(TITULO,
+    `Oi, *${juntar(f.pessoas.map(p => p.nome))}*!`,
+    `${v ? 'Venham' : 'Venha'} comemorar com a gente a chegada do Rafael! 🥰`,
+    EVENTO,
+    f.tamanho && `🎁 *Sugestão de presente*\nFralda tamanho ${f.tamanho} + mimo`,
+    `✅ *${v ? 'Confirmem' : 'Confirme'} a presença até 13/01/2027*\n${linkDe(f)}`,
+    `_Esperamos ${v ? 'vocês' : 'você'} com muito carinho!_`));
+}
+function enviar(id) {
+  const f = F.find(x => x.id === id), vem = f.pessoas.filter(p => p.vai).map(p => p.nome), v = vem.length > 1;
+  compartilhar('agradecimento', montar(TITULO,
+    `Oi, *${juntar(vem)}*!`,
+    '✅ *Agradecemos a confirmação!*\nObrigado por fazer parte desse momento tão especial na vida do Rafael! 🥰',
+    EVENTO,
+    `✏️ *Precisa alterar a resposta?*\n${linkDe(f)}`,
+    `_Estamos esperando ${v ? 'vocês' : 'você'} com muito carinho!_`));
+}
 function cobrar(id) {
-  const f = F.find(x => x.id === id), varios = f.pessoas.length > 1;
-  const texto = `Oi, ${juntar(f.pessoas.map(p => p.nome))}! 💙\nPassando para confirmar ${varios ? 'a presença de vocês' : 'sua presença'} no Chá de Fraldas do Rafael, no dia 13/02/2027, às 15h, no Ares Atlântico.\n` +
-    `Você pode confirmar até o dia 13/01/2027 por aqui:\n${linkDe(f)}\n${varios ? 'Esperamos vocês' : 'Esperamos você'} com muito carinho!`;
-  window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+  const f = F.find(x => x.id === id), v = f.pessoas.length > 1;
+  window.open('https://wa.me/?text=' + encodeURIComponent(montar(TITULO,
+    `Oi, *${juntar(f.pessoas.map(p => p.nome))}*!`,
+    `Passando para lembrar: ainda não recebemos a confirmação ${v ? 'de vocês' : 'da sua presença'}. 🥰`,
+    EVENTO,
+    `⏰ *${v ? 'Confirmem' : 'Confirme'} até 13/01/2027*\n${linkDe(f)}`,
+    `_Esperamos ${v ? 'vocês' : 'você'} com muito carinho!_`)), '_blank');
 }
 // Recuperação de senha: o e-mail é digitado na hora e não fica no código
 $('#esqueci').onclick = () => $('#rec').showModal();
