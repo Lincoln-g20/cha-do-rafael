@@ -92,7 +92,9 @@ async function compartilhar(nome, texto) {
   return true;
 }
 const linkDe = f => new URL('./?c=' + f.codigo, location.href).href;
-const juntar = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0];
+// Observações entre parênteses, como "(avó de Lincoln)", só aparecem no painel
+const semObs = n => n.replace(/\s*\([^)]*\)/g, '').trim();
+const juntar = nomes => { const l = nomes.map(semObs); return l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0]; };
 // Mensagens do WhatsApp: *negrito* e _itálico_; cada bloco fica separado por uma linha em branco
 const TITULO = '💙 *CHÁ DE FRALDAS DO RAFAEL* 💙';
 const EVENTO = '📅 *Sábado, 13/02/2027*\n🕒 *15h*\n📍 *Ares Atlântico*\nAv. Almirante Alexandrino de Alencar, 517';
