@@ -79,7 +79,7 @@ $('#pdf').onclick = () => baixarPDF(['Confirmado', 'Não vai', 'Pendente'].map(s
 ]).filter(g => g[1].length));
 // Imagens carregadas antes, para o compartilhamento abrir direto no toque
 const imagens = {};
-['presente-M', 'presente-G', 'convite'].forEach(async n => { imagens[n] = new File([await (await fetch(n + '.jpg')).blob()], n + '.jpg', { type: 'image/jpeg' }); });
+['presente-M', 'presente-G', 'convite', 'agradecimento'].forEach(async n => { imagens[n] = new File([await (await fetch(n + '.jpg')).blob()], n + '.jpg', { type: 'image/jpeg' }); });
 const imagemDe = f => f.tamanho ? 'presente-' + f.tamanho : 'convite';
 async function compartilhar(nome, texto) {
   const arq = imagens[nome];
@@ -98,10 +98,9 @@ function convidar(id) {
 async function enviar(id) {
   const f = F.find(x => x.id === id);
   const vem = f.pessoas.filter(p => p.vai).map(p => p.nome), varios = vem.length > 1;
-  const texto = `Oi, ${juntar(vem)}! 💙\nConfirmação registrada! ✅\nMuito obrigado por confirmar e por fazer parte desse momento tão especial na vida do Rafael!\n` +
-    (f.tamanho ? `🎁 Sugestão de presente (um por família): Fralda tamanho ${f.tamanho} + mimo.\n` : '') +
+  const texto = `Oi, ${juntar(vem)}! 💙\nAgradecemos a confirmação! ✅\nObrigado por fazer parte desse momento tão especial na vida do Rafael!\n` +
     `Estamos esperando ${varios ? 'vocês' : 'você'} com muito carinho!\n` + '13/02/2027, às 15h, no Ares Atlântico.\nPara alterar a resposta: ' + linkDe(f);
-  compartilhar(imagemDe(f), texto);
+  compartilhar('agradecimento', texto);
 }
 const linkDe = f => new URL('./?c=' + f.codigo, location.href).href;
 const juntar = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0];
