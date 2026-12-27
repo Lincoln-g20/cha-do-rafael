@@ -19,7 +19,7 @@ async function carregar() {
   desenhar();
 }
 function desenhar() {
-  $('#tb').innerHTML = filtradas().map(f => `<tr><td>${esc(f.nome)}<td>${esc(nomes(f))}<td>${sit(f)}<td>${vao(f)}<td>${quando(f)}<td class="np"><button onclick="convidar(${f.id})">Enviar convite</button>${vao(f) ? `<button onclick="enviar(${f.id})">WhatsApp</button>` : ''}${f.respondido_em ? '' : `<button onclick="cobrar(${f.id})">Cobrar</button>`}<button onclick="editar(${f.id})">Editar</button><button class="sec" onclick="excluir(${f.id})">Excluir</button>`).join('');
+  $('#tb').innerHTML = filtradas().map(f => `<tr><td>${esc(f.nome)}<td>${esc(nomes(f))}<td>${sit(f)}<td>${vao(f)}<td>${quando(f)}<td class="np"><button onclick="convidar(${f.id})">Enviar convite</button>${vao(f) ? `<button class="feita" title="Enviar agradecimento pelo WhatsApp" onclick="enviar(${f.id})">✓ Confirmação registrada</button>` : ''}${f.respondido_em ? '' : `<button onclick="cobrar(${f.id})">Cobrar</button>`}<button onclick="editar(${f.id})">Editar</button><button class="sec" onclick="excluir(${f.id})">Excluir</button>`).join('');
 }
 function linha(p = { nome: '', vai: null }) {
   const d = document.createElement('div'); d.className = 'linha'; d.dataset.id = p.id || '';
@@ -97,9 +97,10 @@ function convidar(id) {
 }
 async function enviar(id) {
   const f = F.find(x => x.id === id);
-  const texto = `Presença confirmada! 💙\n${f.pessoas.filter(p => p.vai).map(p => p.nome).join(', ')}\n` +
+  const vem = f.pessoas.filter(p => p.vai).map(p => p.nome), varios = vem.length > 1;
+  const texto = `Oi, ${juntar(vem)}! 💙\nConfirmação registrada! ✅\nMuito obrigado por confirmar e por fazer parte desse momento tão especial na vida do Rafael!\n` +
     (f.tamanho ? `🎁 Sugestão de presente (um por família): Fralda tamanho ${f.tamanho} + mimo.\n` : '') +
-    'Estamos esperando vocês com muito carinho!\n13/02/2027, às 15h, no Ares Atlântico.\nPara alterar a resposta: ' + linkDe(f);
+    `Estamos esperando ${varios ? 'vocês' : 'você'} com muito carinho!\n` + '13/02/2027, às 15h, no Ares Atlântico.\nPara alterar a resposta: ' + linkDe(f);
   compartilhar(imagemDe(f), texto);
 }
 const linkDe = f => new URL('./?c=' + f.codigo, location.href).href;

@@ -14,8 +14,8 @@ $('#abrir').onclick = async () => {
     $('#ok').disabled = $('#nao').disabled = true;
     const { data, error } = await db.rpc('confirmar_link', { c: codigo, ids });
     if (error) return msg(esc(error.code === 'P0001' ? error.message : 'Não foi possível salvar. Tente novamente.'));
-    res.innerHTML = data.vai ? '<h2>Presença confirmada! 💙</h2><p>Obrigado por fazer parte desse momento tão especial na vida do Rafael!</p><p>Estamos esperando vocês com muito carinho!</p>'
-      : '<p>Resposta registrada. Sentiremos sua falta! 💙</p>';
+    res.innerHTML = data.vai ? '<p class="registrada">✓ CONFIRMAÇÃO REGISTRADA</p><h2>Muito obrigado! 💙</h2><p>Obrigado por fazer parte desse momento tão especial na vida do Rafael!</p><p>Estamos esperando vocês com muito carinho!</p>'
+      : '<p class="registrada">✓ RESPOSTA REGISTRADA</p><p>Obrigado por avisar. Sentiremos sua falta! 💙</p>';
   };
   $('#ok').onclick = () => {
     const ids = [...res.querySelectorAll(':checked')].map(c => +c.value);
