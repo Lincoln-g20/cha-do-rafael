@@ -114,11 +114,29 @@ function cobrar(id) {
 $('#esqueci').onclick = () => $('#rec').showModal();
 $('#frec').onsubmit = async e => {
   e.preventDefault();
-  const { error } = await db.auth.resetPasswordForEmail($('#erec').value.trim().toLowerCase(), { redirectTo: new URL('admin.html', location.href).href });
+  const botao = $('#frec button');
+  if (botao.disabled) return; // evita pedir dois e-mails: só um dos links funcionaria
+  botao.disabled = true; botao.textContent = 'Enviando...';
+  let error;
+  try {
+    ({ error } = await db.auth.resetPasswordForEmail($('#erec').value.trim().toLowerCase(), { redirectTo: new URL('admin.html', location.href).href }));
+  } catch (e) { error = e; }
+  botao.disabled = false; botao.textContent = 'Enviar link';
+  if (error?.status === 429) return alert('Limite de envios atingido. Use o último e-mail recebido ou tente de novo em 1 hora.');
   if (error) return alert('Não foi possível enviar agora. Aguarde alguns minutos e tente de novo.');
   $('#rec').close(); alert('Se o e-mail for o do organizador, o link chegará em alguns minutos. Confira também o spam.');
 };
-db.auth.onAuthStateChange(evento => { if (evento === 'PASSWORD_RECOVERY') $('#nova').showModal(); });
+// hashInicial é guardado no admin.html antes de o Supabase limpar o endereço
+const retorno = new URLSearchParams(hashInicial.slice(1));
+const abrirNova = () => $('#nova').open || $('#nova').showModal();
+db.auth.onAuthStateChange(evento => { if (evento === 'PASSWORD_RECOVERY') abrirNova(); });
+if (retorno.get('type') === 'recovery') db.auth.getSession().then(({ data }) => {
+  data.session ? abrirNova() : alert('Não foi possível abrir este link. Peça um novo em "Esqueci a senha".');
+});
+if (retorno.get('error') || retorno.get('error_code')) {
+  history.replaceState(null, '', location.pathname);
+  setTimeout(() => alert('Este link venceu ou já foi usado. Se você recebeu mais de um e-mail, abra o mais recente. Se não funcionar, peça outro em "Esqueci a senha".'), 100);
+}
 $('#fnova').onsubmit = async e => {
   e.preventDefault();
   if ($('#s1').value !== $('#s2').value) return alert('As senhas não são iguais.');
