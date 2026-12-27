@@ -1,0 +1,112 @@
+let F = [], atual, removidos = [];
+const dlg = $('#dlg');
+const vao = f => f.pessoas.filter(p => p.vai).length;
+const sit = f => !f.respondido_em ? 'Pendente' : vao(f) ? 'Confirmado' : 'Não vai';
+const quando = f => f.respondido_em ? new Date(f.respondido_em).toLocaleString('pt-BR') : '';
+const norm = s => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+const ok = r => { if (r.error) { alert(r.error.message); throw r.error; } return r.data; };
+const nomes = f => f.pessoas.map(p => p.nome + (p.vai === true ? ' ✓' : p.vai === false ? ' ✗' : '')).join(', ');
+const filtradas = () => F.filter(f => norm(f.nome + nomes(f)).includes(norm($('#q').value)) &&
+  (!$('#sit').value || sit(f) === $('#sit').value));
+async function carregar() {
+  F = ok(await db.from('familias').select('*,pessoas(*)').order('id'));
+  const n = s => F.filter(f => sit(f) === s).length;
+  const resp = F.length - n('Pendente');
+  $('#cards').innerHTML = Object.entries({ 'Famílias': F.length, 'Convidados': F.reduce((a, f) => a + f.pessoas.length, 0), 'Confirmaram': n('Confirmado'), 'Não vão': n('Não vai'), 'Pendentes': n('Pendente'),
+    'Pessoas confirmadas': F.reduce((a, f) => a + vao(f), 0), 'Respostas': Math.round(100 * resp / (F.length || 1)) + '%' })
+    .map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
+  $('#graf').innerHTML = ['Confirmado', 'Não vai', 'Pendente'].map(s => `<p>${s}: ${n(s)}<span class="bar" style="display:block;width:${100 * n(s) / (F.length || 1)}%"></span></p>`).join('');
+  desenhar();
+}
+function desenhar() {
+  $('#tb').innerHTML = filtradas().map(f => `<tr><td>${esc(f.nome)}<td>${esc(nomes(f))}<td>${sit(f)}<td>${vao(f)}<td>${quando(f)}<td class="np"><button onclick="convidar(${f.id})">Enviar convite</button>${vao(f) ? `<button onclick="enviar(${f.id})">WhatsApp</button>` : ''}${f.respondido_em ? '' : `<button onclick="cobrar(${f.id})">Cobrar</button>`}<button onclick="editar(${f.id})">Editar</button><button class="sec" onclick="excluir(${f.id})">Excluir</button>`).join('');
+}
+function linha(p = { nome: '', vai: null }) {
+  const d = document.createElement('div'); d.className = 'linha'; d.dataset.id = p.id || '';
+  d.innerHTML = `<input value="${esc(p.nome)}" placeholder="Nome"><select><option value="">Pendente</option><option value="true">Vai</option><option value="false">Não vai</option></select><button class="sec" aria-label="Remover">✕</button>`;
+  d.querySelector('select').value = String(p.vai ?? '');
+  d.querySelector('button').onclick = () => { if (p.id) removidos.push(p.id); d.remove(); };
+  $('#membros').append(d);
+}
+function editar(id) {
+  atual = F.find(f => f.id === id); removidos = [];
+  $('#nome').value = atual?.nome || ''; $('#membros').innerHTML = '';
+  (atual?.pessoas || [undefined]).forEach(linha); dlg.showModal();
+}
+async function excluir(id) {
+  if (!confirm('Excluir esta família e a resposta dela?')) return;
+  ok(await db.from('familias').delete().eq('id', id)); carregar();
+}
+$('#salvar').onclick = async () => {
+  const nome = $('#nome').value.trim();
+  const P = [...document.querySelectorAll('.linha')].map(d => ({ id: +d.dataset.id, nome: d.querySelector('input').value.trim(), vai: JSON.parse(d.querySelector('select').value || 'null') })).filter(p => p.nome);
+  if (!nome || !P.length) return alert('Informe a família e ao menos um integrante.');
+  const id = atual?.id || ok(await db.from('familias').insert({ nome }).select().single()).id;
+  ok(await db.from('familias').update({ nome, respondido_em: P.some(p => p.vai !== null) ? new Date().toISOString() : null }).eq('id', id));
+  if (removidos.length) ok(await db.from('pessoas').delete().in('id', removidos));
+  for (const { id: pid, ...p } of P) ok(pid ? await db.from('pessoas').update(p).eq('id', pid) : await db.from('pessoas').insert({ ...p, familia_id: id }));
+  dlg.close(); carregar();
+};
+$('#add').onclick = () => linha();
+$('#novo').onclick = () => editar();
+$('#q').oninput = $('#sit').onchange = desenhar;
+$('#csv').onclick = () => {
+  const cel = v => `"${String(v).replace(/^[=+\-@]/, "'$&").replace(/"/g, '""')}"`;
+  const linhas = [['Família', 'Integrantes', 'Situação', 'Vão', 'Atualizado'], ...filtradas().map(f => [f.nome, nomes(f), sit(f), vao(f), quando(f)])];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + linhas.map(l => l.map(cel).join(';')).join('\n')], { type: 'text/csv' }));
+  a.download = 'convidados.csv'; a.click();
+};
+async function entrar() {
+  const { data } = await db.auth.getSession();
+  if (!data.session) return;
+  if (!ok(await db.rpc('is_admin'))) { alert('Este usuário não é administrador.'); return db.auth.signOut(); }
+  $('#login').hidden = true; $('#painel').hidden = false; await carregar();
+  setInterval(() => dlg.open || carregar(), 15000);
+}
+$('#login').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.auth.signInWithPassword({ email: login($('#email').value), password: $('#senha').value });
+  error ? alert('Login ou senha incorretos.') : entrar();
+};
+$('#sair').onclick = async () => { await db.auth.signOut(); location.reload(); };
+entrar();
+function login(v) { v = v.trim().toLowerCase(); return v.includes('@') ? v : v + '@chadorafael.app'; }
+document.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { $('#sit').value = b.dataset.s; desenhar(); });
+$('#pdf').onclick = () => baixarPDF(['Confirmado', 'Não vai', 'Pendente'].map(s => [
+  { Confirmado: 'Confirmados', 'Não vai': 'Cancelados', Pendente: 'Não respondidos' }[s],
+  filtradas().filter(f => sit(f) === s).map(f => [f.nome, f.pessoas.map(p => p.nome + (p.vai === false ? ' (não vai)' : '')).join(', ')])
+]).filter(g => g[1].length));
+// Imagens carregadas antes, para o compartilhamento abrir direto no toque
+const imagens = {};
+['presente-M', 'presente-G', 'convite'].forEach(async n => { imagens[n] = new File([await (await fetch(n + '.jpg')).blob()], n + '.jpg', { type: 'image/jpeg' }); });
+const imagemDe = f => f.tamanho ? 'presente-' + f.tamanho : 'convite';
+async function compartilhar(nome, texto) {
+  const arq = imagens[nome];
+  if (arq && navigator.canShare?.({ files: [arq] })) {
+    navigator.clipboard?.writeText(texto).catch(() => {});
+    try { await navigator.share({ files: [arq], text: texto }); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto + '\n' + new URL(nome + '.jpg', location.href).href), '_blank');
+}
+function convidar(id) {
+  const f = F.find(x => x.id === id), varios = f.pessoas.length > 1;
+  compartilhar(imagemDe(f), `Oi, ${juntar(f.pessoas.map(p => p.nome))}! 💙\n${varios ? 'Venham' : 'Venha'} comemorar com a gente o Chá de Fraldas do Rafael, no dia 13/02/2027, às 15h, no Ares Atlântico.\n` +
+    (f.tamanho ? `🎁 Sugestão de presente: Fralda tamanho ${f.tamanho} + mimo.\n` : '') +
+    `${varios ? 'Confirmem' : 'Confirme'} a presença até o dia 13/01/2027 por aqui:\n${linkDe(f)}`);
+}
+async function enviar(id) {
+  const f = F.find(x => x.id === id);
+  const texto = `Presença confirmada! 💙\n${f.pessoas.filter(p => p.vai).map(p => p.nome).join(', ')}\n` +
+    (f.tamanho ? `🎁 Sugestão de presente (um por família): Fralda tamanho ${f.tamanho} + mimo.\n` : '') +
+    'Estamos esperando vocês com muito carinho!\n13/02/2027, às 15h, no Ares Atlântico.\nPara alterar a resposta: ' + linkDe(f);
+  compartilhar(imagemDe(f), texto);
+}
+const linkDe = f => new URL('./?c=' + f.codigo, location.href).href;
+const juntar = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' e ' + l.at(-1) : l[0];
+function cobrar(id) {
+  const f = F.find(x => x.id === id), varios = f.pessoas.length > 1;
+  const texto = `Oi, ${juntar(f.pessoas.map(p => p.nome))}! 💙\nPassando para confirmar ${varios ? 'a presença de vocês' : 'sua presença'} no Chá de Fraldas do Rafael, no dia 13/02/2027, às 15h, no Ares Atlântico.\n` +
+    `Você pode confirmar até o dia 13/01/2027 por aqui:\n${linkDe(f)}\n${varios ? 'Esperamos vocês' : 'Esperamos você'} com muito carinho!`;
+  window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
+}

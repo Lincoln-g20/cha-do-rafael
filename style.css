@@ -1,0 +1,43 @@
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:#fff;color:#27425c;font:17px/1.55 Nunito,sans-serif}
+.convite{background:radial-gradient(circle at 0 0,#cfe6f8,transparent 45%),radial-gradient(circle at 100% 100%,#dbeefb,transparent 45%),#fff;min-height:100vh}
+main{max-width:34rem;margin:auto;padding:2rem 1.25rem;text-align:center}
+h1,h2{font-family:'Cormorant Garamond',serif;color:#3b6e9f;line-height:1.15}h1{font-size:clamp(2.3rem,9vw,3.4rem)}
+button,input,select{font:inherit;min-height:48px;border-radius:12px;border:1px solid #a9cbe8;padding:.5rem 1rem;max-width:100%}
+button{background:#3b6e9f;color:#fff;font-weight:700;cursor:pointer;margin:.3rem}button:disabled{opacity:.5}
+.sec,.op{background:#fff;color:#3b6e9f}.op{display:block;width:100%;margin:.4rem 0}
+input:not([type=checkbox]){width:100%;margin:.4rem 0;background:#fff}
+input[type=checkbox]{width:24px;height:24px;min-height:0}
+.p{display:flex;gap:.8rem;align-items:center;text-align:left;padding:.7rem;border-bottom:1px solid #dbeefb}
+.info{background:#eef7fd;padding:1rem;border-radius:16px}#res{animation:a .4s}@keyframes a{from{opacity:0}}
+.adm{max-width:72rem;text-align:left}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(9rem,1fr));gap:.6rem}
+.cards div{background:#eef7fd;padding:.8rem;border-radius:12px}.cards b{display:block;font-size:1.7rem}
+.bar{height:14px;background:#3b6e9f;border-radius:7px;min-width:2px}
+.filtros{display:flex;flex-wrap:wrap;gap:.4rem;margin:1rem 0}.filtros>*{flex:1 1 10rem;margin:0!important}
+.tab{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:.5rem;border-bottom:1px solid #dbeefb;text-align:left;vertical-align:top}
+dialog{border:0;border-radius:16px;width:min(34rem,95vw)}.linha{display:flex;gap:.3rem;align-items:center}.linha select{width:8rem}
+@media print{.np{display:none!important}body{font-size:11px}}
+
+/* convite */
+h1,h2{font-family:'Gilda Display',serif}
+button{background:#2f5a85;border-color:#2f5a85}.sec,.op{background:#fff;color:#2f5a85}
+html:has(body.convite),body.convite{overflow:hidden;overscroll-behavior:none}
+body.convite{height:100vh;height:100dvh;min-height:0;padding:10px;background:repeating-linear-gradient(90deg,#9fc6ea40 0 24px,transparent 24px 48px),repeating-linear-gradient(#9fc6ea40 0 24px,transparent 24px 48px),#fff}
+.convite main{height:100%;max-width:27rem;display:flex;flex-direction:column;justify-content:center;gap:1.1vh;padding:4.5vh 24px 18px;background:#fff;border:2px solid #b8935a;border-radius:170px 170px 28px 28px;outline:1px solid #b8935a80;outline-offset:-8px;box-shadow:0 8px 30px #2f5a8526;line-height:1.4}
+.convite main>*{flex:none;margin:0}
+.chamada,.local{font-family:'Gilda Display',serif;text-transform:uppercase;letter-spacing:.18em;color:#80612f;font-size:clamp(10px,1.6vh,13px)}
+.convite h1{font-weight:400;font-size:min(13vw,6.4vh);line-height:.95}
+h1 span{display:block;color:#8fb8df}
+h1 em{display:block;font:normal .95em/1 Allura,cursive;color:#96732f}
+.convite img{flex:1 1 0;width:100%;min-height:0;object-fit:contain;mix-blend-mode:multiply}
+.data{font:min(7vw,3.4vh) 'Gilda Display',serif;color:#80612f}
+.end{font-size:clamp(11px,1.7vh,14px);margin-top:-.8vh!important}
+.convite main>p:not([class]){font-size:clamp(12.5px,1.9vh,16px);text-align:justify;text-align-last:center;-webkit-hyphens:auto;hyphens:auto}
+#abrir{width:100%;min-height:50px;border-radius:30px;letter-spacing:.06em;box-shadow:0 4px 12px #2f5a8540}
+.convite h2{color:#80612f;font-size:1.35rem}
+.passo main>.chamada,.passo main>img,.passo main>.data,.passo main>.local,.passo main>.end,.passo main>p,.passo #abrir{display:none}
+.passo main>h1{font-size:2.6rem}
+.passo #f{display:flex;flex-wrap:wrap;gap:0 .4rem}.passo #f label{width:100%}.passo #f input{flex:1;width:0;margin:0}.passo #f button{margin:0}
+.passo #res{flex:0 1 auto;min-height:0;overflow-y:auto}.passo #res h2,.passo #res p{margin:.3rem 0}.passo #res button{min-height:44px}.passo .p{padding:.45rem}
+.entrar{position:fixed;top:12px;right:12px;z-index:5;background:#fff;color:#2f5a85;border:1px solid #b8935a;border-radius:20px;padding:.4rem .9rem;font-size:.85rem;font-weight:700;text-decoration:none}
+.atalhos{display:flex;gap:8px;justify-content:center}.atalhos a{border:1px solid #b8935a;border-radius:20px;padding:.3rem .7rem;color:#2f5a85;font-size:.78rem;white-space:nowrap;font-weight:700;text-decoration:none}.passo .atalhos{display:none}
