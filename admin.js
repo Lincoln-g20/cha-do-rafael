@@ -110,3 +110,19 @@ function cobrar(id) {
     `Você pode confirmar até o dia 13/01/2027 por aqui:\n${linkDe(f)}\n${varios ? 'Esperamos vocês' : 'Esperamos você'} com muito carinho!`;
   window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank');
 }
+// Recuperação de senha: o e-mail é digitado na hora e não fica no código
+$('#esqueci').onclick = () => $('#rec').showModal();
+$('#frec').onsubmit = async e => {
+  e.preventDefault();
+  const { error } = await db.auth.resetPasswordForEmail($('#erec').value.trim().toLowerCase(), { redirectTo: new URL('admin.html', location.href).href });
+  if (error) return alert('Não foi possível enviar agora. Aguarde alguns minutos e tente de novo.');
+  $('#rec').close(); alert('Se o e-mail for o do organizador, o link chegará em alguns minutos. Confira também o spam.');
+};
+db.auth.onAuthStateChange(evento => { if (evento === 'PASSWORD_RECOVERY') $('#nova').showModal(); });
+$('#fnova').onsubmit = async e => {
+  e.preventDefault();
+  if ($('#s1').value !== $('#s2').value) return alert('As senhas não são iguais.');
+  const { error } = await db.auth.updateUser({ password: $('#s1').value });
+  if (error) return alert('Não foi possível salvar. Use uma senha diferente da anterior.');
+  $('#nova').close(); alert('Senha alterada.');
+};

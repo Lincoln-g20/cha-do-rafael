@@ -1,7 +1,7 @@
 <!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>Painel do Chá do Rafael</title><link rel="stylesheet" href="style.css"></head><body>
 <main class="adm">
-<form id="login"><h1>Painel dos organizadores</h1><input id="email" placeholder="Login" autocapitalize="none" autocomplete="username" required><input id="senha" type="password" placeholder="Senha" required><button>Entrar</button> <a href="index.html">Voltar ao convite</a></form>
+<form id="login"><h1>Painel dos organizadores</h1><input id="email" placeholder="Login" autocapitalize="none" autocomplete="username" required><input id="senha" type="password" placeholder="Senha" required><button>Entrar</button> <a href="index.html">Voltar ao convite</a><p><button type="button" id="esqueci" class="sec">Esqueci a senha</button></p></form>
 <div id="painel" hidden>
 <h1>Chá do Rafael</h1><div id="cards" class="cards"></div><div id="graf"></div>
 <p class="np"><button class="sec" data-s="Não vai">Cancelados</button><button class="sec" data-s="Pendente">Não respondidos</button><button class="sec" data-s="">Todos</button></p>
@@ -11,6 +11,8 @@
 <div class="tab"><table><thead><tr><th>Família<th>Integrantes<th>Situação<th>Vão<th>Atualizado<th class="np"></tr></thead><tbody id="tb"></tbody></table></div>
 <p class="np"><button id="sair" class="sec">Sair</button></p>
 </div>
+<dialog id="rec"><form id="frec"><h2>Redefinir senha</h2><p>Digite o e-mail completo do organizador:<br><b>an***14@gmail.com</b></p><input id="erec" type="email" autocomplete="email" required><p><button>Enviar link</button><button type="button" class="sec" onclick="rec.close()">Cancelar</button></p></form></dialog>
+<dialog id="nova"><form id="fnova"><h2>Criar nova senha</h2><input id="s1" type="password" placeholder="Nova senha (mínimo 8)" minlength="8" autocomplete="new-password" required><input id="s2" type="password" placeholder="Repita a nova senha" autocomplete="new-password" required><button>Salvar senha</button></form></dialog>
 <dialog id="dlg"><h2>Família</h2><input id="nome" placeholder="Nome da família"><div id="membros"></div><button id="add" class="sec">Adicionar integrante</button><p><button id="salvar">Salvar</button><button class="sec" onclick="dlg.close()">Cancelar</button></p></dialog>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
