@@ -43,3 +43,5 @@ h1 em{display:block;font:normal .95em/1 Allura,cursive;color:#96732f}
 .atalhos{display:flex;gap:8px;justify-content:center}.atalhos a{border:1px solid #b8935a;border-radius:20px;padding:.3rem .7rem;color:#2f5a85;font-size:.78rem;white-space:nowrap;font-weight:700;text-decoration:none}.passo .atalhos{display:none}
 .feita{background:#2e7d4f;border-color:#2e7d4f}
 .registrada{display:block;background:#2e7d4f;color:#fff;font-weight:700;letter-spacing:.04em;border-radius:30px;padding:.75rem 1rem;margin:.3rem 0 .8rem!important}
+.env{color:#2e7d4f;white-space:nowrap}
+.mini{min-height:32px;padding:.15rem .6rem;margin:.25rem 0 0;font-size:.78rem;background:#fff;color:#2f5a85}
